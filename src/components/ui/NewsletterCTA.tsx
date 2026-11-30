@@ -156,6 +156,7 @@ const NewsletterCTA: React.FC = () => {
             <button
               type="submit"
               className="w-full btn btn-primary py-3 text-base font-semibold mt-4"
+              data-signals-pixel="gwen.newsletter.signup"
             >
               Subscribe Now for Free Ebook
             </button>
