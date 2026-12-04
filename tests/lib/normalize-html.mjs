@@ -6,7 +6,9 @@
 //     route that first imports it; its content hash is kept, so a change in CSS still shows);
 //   - <link rel="alternate" hreflang> lines, which an English page gains when the product
 //     gets a German or French edition (that is the point of them);
-//   - `market` in the landing script's config and click detail (every event carries it now).
+//   - `market` in the landing script's config and click detail (every event carries it now);
+//   - the landing script's inline body and its ctrEndpoint (ruling #12109 rewrote how the page
+//     counts and stores; that is tested by the landing tests, not by this comparison).
 export const normalizeHtml = (html) =>
   html
     .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">/g, '')
@@ -14,4 +16,6 @@ export const normalizeHtml = (html) =>
     .replace(/\/_astro\/[^"/]+\.([A-Za-z0-9_-]{8})\.css/g, '/_astro/*.$1.css')
     .replace(/"market":"[A-Z]{2}",?/g, '')
     .replace(/ market: landingConfig\.market,/g, '')
+    .replace(/"ctrEndpoint":"[^"]*"/g, '"ctrEndpoint":""')
+    .replace(/(const landingConfig = \{.*?\};\n)[\s\S]*?<\/script>/g, '$1</script>')
     .replace(/\s+/g, ' ');

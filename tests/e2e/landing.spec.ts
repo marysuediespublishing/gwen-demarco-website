@@ -178,6 +178,110 @@ test.describe('box-set page outside the US', () => {
   });
 });
 
+// Ruling #12109: a view and every press are counted for every visitor; outside a US time
+// zone nothing is stored and nothing goes to Facebook until Allow. Each test walks the
+// box set from the ad's link, opens the Ward Breaker page in the same tab with no utm_*,
+// and presses a button on each, then reads: what Ad Desk was sent, what the browser holds
+// (cookies, sessionStorage, localStorage) and what went to Facebook.
+const AD_LINK = `${BOX_SET}?utm_campaign=sophie-feegle-set-us-landing&utm_source=meta&utm_medium=paid&utm_content=ad-a`;
+const COUNTED = [
+  { metric: 'press.landing.view', page: 'sophie-feegle-box-set', utm_campaign: 'sophie-feegle-set-us-landing' },
+  { metric: 'press.landing.ctr', page: 'sophie-feegle-box-set', cta: 'ku', utm_campaign: 'sophie-feegle-set-us-landing' },
+  // The second page's address carries no campaign, and the count never reads one from storage.
+  { metric: 'press.landing.view', page: 'ward-breaker-landing' },
+  { metric: 'press.landing.ctr', page: 'ward-breaker-landing', cta: 'buy', target: 'ward-breaker' },
+];
+
+async function walk(page: Page, answer: 'none' | 'denied' | 'granted' | 'us') {
+  const beacons: unknown[] = [];
+  const facebook: string[] = [];
+  page.on('request', (req) => {
+    if (req.url() === CTR) beacons.push(JSON.parse(req.postData() ?? '{}'));
+    if (/facebook/.test(req.url())) facebook.push(req.url());
+  });
+  await stubOutside(page, { edit: (config) => (config.ctrEndpoint = CTR) });
+  const held = async () => ({
+    cookies: (await page.context().cookies()).map((c) => c.name),
+    session: await page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage))),
+    local: await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))),
+  });
+  const fbq = async () => (await page.evaluate(() => typeof (window as any).fbq)) === 'function';
+
+  await page.goto(AD_LINK);
+  if (answer === 'us') await expect(page.locator('#consent-bar')).toBeHidden();
+  else await expect(page.locator('#consent-bar')).toBeVisible();
+  const onLoad = { held: await held(), fbq: await fbq() };
+  if (answer === 'denied' || answer === 'granted') await page.locator(`[data-consent="${answer}"]`).click();
+  const afterAnswer = await fbq();
+  await page.locator('aside [data-landing-cta="ku"]').click();
+  const events1 = await customEvents(page);
+
+  await page.goto(WARD_BREAKER);
+  await page.locator('[data-door="ward-breaker"] [data-landing-cta="buy"]').click();
+  const events2 = await customEvents(page);
+  await expect.poll(() => beacons.length).toBe(4);
+  return { beacons, facebook, onLoad, afterAnswer, events: [...events1, ...events2], end: await held() };
+}
+
+const NOTHING = { cookies: [], session: {}, local: {} };
+const US_SESSION = {
+  gd_landing_from_ad: '1',
+  gd_landing_utm: JSON.stringify({ utm_campaign: 'sophie-feegle-set-us-landing', utm_source: 'meta', utm_medium: 'paid', utm_content: 'ad-a' }),
+};
+const UTM = { utm_campaign: 'sophie-feegle-set-us-landing', utm_source: 'meta', utm_medium: 'paid', utm_content: 'ad-a' };
+const PIXEL_EVENTS = [
+  ['trackCustom', 'LandingClickKU', { page: 'sophie-feegle-box-set', market: 'US', cta: 'ku', source: 'ad', campaign: 'sophie-feegle-set-us-landing', ...UTM }],
+  ['trackCustom', 'LandingClickBuy', { page: 'ward-breaker-landing', market: 'US', cta: 'buy', source: 'ad', campaign: 'sophie-feegle-set-us-landing', target: 'ward-breaker', ...UTM }],
+];
+
+test.describe('ruling #12109: outside a US time zone', () => {
+  test.use({ timezoneId: 'Europe/Berlin' });
+
+  test('no answer: both views and presses counted; nothing stored; nothing to Facebook', async ({ page }) => {
+    const r = await walk(page, 'none');
+    expect(r.beacons).toEqual(COUNTED);
+    expect(r.onLoad).toEqual({ held: NOTHING, fbq: false });
+    expect(r.end).toEqual(NOTHING);
+    expect(r.facebook).toEqual([]);
+    expect(r.events).toEqual([]);
+  });
+
+  test('after No thanks: counted the same; nothing stored, not even the answer; nothing to Facebook', async ({ page }) => {
+    const r = await walk(page, 'denied');
+    expect(r.beacons).toEqual(COUNTED);
+    expect(r.onLoad).toEqual({ held: NOTHING, fbq: false });
+    expect(r.afterAnswer).toBe(false);
+    expect(r.end).toEqual(NOTHING);
+    expect(r.facebook).toEqual([]);
+    expect(r.events).toEqual([]);
+    // Nothing was kept, so the next page asks again.
+    await expect(page.locator('#consent-bar')).toBeVisible();
+  });
+
+  test('after Allow: counted the same; the Allow and the ad\'s utm_* stored; the presses go to Facebook', async ({ page }) => {
+    const r = await walk(page, 'granted');
+    expect(r.beacons).toEqual(COUNTED);
+    expect(r.onLoad).toEqual({ held: NOTHING, fbq: false });
+    expect(r.afterAnswer).toBe(true);
+    expect(r.end).toEqual({ cookies: [], session: US_SESSION, local: { gd_marketing_consent: 'granted' } });
+    expect(r.facebook.length).toBeGreaterThan(0);
+    expect(r.events).toEqual(PIXEL_EVENTS);
+  });
+});
+
+test.describe('ruling #12109: in a US time zone (no change)', () => {
+  test.use({ timezoneId: 'America/Los_Angeles' });
+
+  test('no bar: counted; the ad\'s utm_* stored for the tab as before; the pixel and its events unasked', async ({ page }) => {
+    const r = await walk(page, 'us');
+    expect(r.beacons).toEqual(COUNTED);
+    expect(r.onLoad).toEqual({ held: { cookies: [], session: US_SESSION, local: {} }, fbq: true });
+    expect(r.end).toEqual({ cookies: [], session: US_SESSION, local: {} });
+    expect(r.facebook.length).toBeGreaterThan(0);
+    expect(r.events).toEqual(PIXEL_EVENTS);
+  });
+});
+
 test.describe('Ward Breaker landing page', () => {
   test.use({ timezoneId: 'America/New_York' });
 
@@ -227,8 +331,12 @@ test.describe('Ward Breaker landing page', () => {
       for (const cta of CTAS) await page.locator(`[data-door="${door}"] [data-landing-cta="${cta}"]`).click();
     }
     expect(await customEvents(page)).toEqual(expected.map((detail) => ['trackCustom', EVENTS[detail.cta], detail]));
-    await expect.poll(() => beacons.length).toBe(9);
-    expect(beacons).toEqual(expected.map((detail) => ({ metric: 'press.landing.ctr', ...detail })));
+    // Ad Desk's count: the view, then each press with only the page, the button and the page's campaign.
+    await expect.poll(() => beacons.length).toBe(10);
+    expect(beacons).toEqual([
+      { metric: 'press.landing.view', page: 'ward-breaker-landing', utm_campaign: 'x' },
+      ...expected.map(({ page, cta, target }) => ({ metric: 'press.landing.ctr', page, cta, target, utm_campaign: 'x' })),
+    ]);
   });
 
   test('a missing tag falls back to the bare /dp link, and the page lists it as missing', async ({ page }) => {
@@ -322,11 +430,12 @@ test.describe('production hosts only', () => {
     await page.goto(`${WARD_BREAKER}?utm_campaign=x`);
     await page.locator('[data-door="ward-breaker"] [data-landing-cta="ku"]').click();
     const detail = { page: 'ward-breaker-landing', market: 'US', cta: 'ku', source: 'organic', campaign: 'x', target: 'ward-breaker', utm_campaign: 'x' };
-    await expect.poll(() => lines.length).toBe(3);
+    await expect.poll(() => lines.length).toBe(4);
     expect(lines).toEqual([
+      `[pixel] beacon ${JSON.stringify({ metric: 'press.landing.view', page: 'ward-breaker-landing', utm_campaign: 'x' })}`,
       '[pixel] PageView {"campaign":"x"}',
       `[pixel] LandingClickKU ${JSON.stringify(detail)}`,
-      `[pixel] beacon ${JSON.stringify({ metric: 'press.landing.ctr', ...detail })}`,
+      `[pixel] beacon ${JSON.stringify({ metric: 'press.landing.ctr', page: 'ward-breaker-landing', cta: 'ku', target: 'ward-breaker', utm_campaign: 'x' })}`,
     ]);
     expect(await page.evaluate(() => typeof (window as any).fbq)).toBe('undefined');
     expect(sent).toEqual([]);
@@ -661,7 +770,7 @@ test.describe('/de/ and /fr/ landing pages', () => {
     }
   }
 
-  test('a DE page\'s clicks and beacon carry market DE; an FR page\'s FR', async ({ page }) => {
+  test('a DE page\'s clicks carry market DE, an FR page\'s FR; the count carries the page, button and campaign only', async ({ page }) => {
     const beacons: any[] = [];
     page.on('request', (req) => {
       if (req.url() === CTR) beacons.push(JSON.parse(req.postData() ?? '{}'));
@@ -672,8 +781,11 @@ test.describe('/de/ and /fr/ landing pages', () => {
     const utm = { utm_campaign: 'sophie-feegle-set-de-landing', utm_source: 'meta' };
     const expected = CTAS.map((cta) => ({ page: 'sophie-feegle-box-set', market: 'DE', cta, source: 'ad', campaign: 'sophie-feegle-set-de-landing', ...utm }));
     expect(await customEvents(page)).toEqual(expected.map((detail, i) => ['trackCustom', EVENTS[CTAS[i]], detail]));
-    await expect.poll(() => beacons.length).toBe(3);
-    expect(beacons).toEqual(expected.map((detail) => ({ metric: 'press.landing.ctr', ...detail })));
+    await expect.poll(() => beacons.length).toBe(4);
+    expect(beacons).toEqual([
+      { metric: 'press.landing.view', page: 'sophie-feegle-box-set', utm_campaign: 'sophie-feegle-set-de-landing' },
+      ...CTAS.map((cta) => ({ metric: 'press.landing.ctr', page: 'sophie-feegle-box-set', cta, utm_campaign: 'sophie-feegle-set-de-landing' })),
+    ]);
 
     // Same tab session: still the ad's visitor (source ad), with the new page's utm_*.
     await page.goto(`/fr${WARD_BREAKER}?utm_campaign=x`);

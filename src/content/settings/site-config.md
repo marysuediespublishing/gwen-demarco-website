@@ -185,7 +185,7 @@ attributionTags:
       ku: "https://www.amazon.fr/dp/B0GFFRV9YY?maas=maas_adg_3BA1C75AEC9484A7F7FC59074E10C765_afap_abs&ref_=aa_maas&tag=maas"
       kindle: "https://www.amazon.fr/dp/B0GFFRV9YY?maas=maas_adg_14F480C7835BA3683B73E60F83911E9D_afap_abs&ref_=aa_maas&tag=maas"
       print: "https://www.amazon.fr/dp/1963906446?maas=maas_adg_C6B19C4CAD7DD6F633EF0F7D274F7DD0_afap_abs&ref_=aa_maas&tag=maas"
-pressCtrEndpoint: ""
+pressCtrEndpoint: "https://ad-desk.oftomorrow.press/api/beacon/landing"
 amazonBadge: ""
 kindlePlusFormerlyUntil: "2027-01-20"
 ---
