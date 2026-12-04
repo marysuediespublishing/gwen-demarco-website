@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 
 const title = "Cookie Policy - Gwen DeMarco";
 const description = "Cookie Policy for Gwen DeMarco author website. Detailed information about how we use cookies and tracking technologies on our website.";
+// A fixed date, changed when the words change (not the build date).
+const updated = 'December 4, 2026';
 ---
 
 <Layout title={title} description={description}>
@@ -12,8 +14,8 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
         <div class="mb-8">
           <h1 class="text-4xl font-primary font-bold text-bone-white mb-4">Cookie Policy</h1>
           <div class="text-sm text-fog-gray space-y-1">
-            <p><strong class="text-moon-silver">Last updated:</strong> {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-            <p><strong class="text-moon-silver">Effective date:</strong> {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+            <p data-testid="cookie-updated"><strong class="text-moon-silver">Last updated:</strong> {updated}</p>
+            <p><strong class="text-moon-silver">Effective date:</strong> {updated}</p>
           </div>
         </div>
 
@@ -34,157 +36,84 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
 
           <!-- Types of Cookies -->
           <section class="mb-8">
-            <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">Types of Cookies We Use</h2>
+            <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">What This Site Keeps in Your Browser</h2>
+            <p class="text-moon-silver leading-relaxed mb-6" data-testid="cookie-only-ad-pages">
+              Only the pages our ads link to store anything. The rest of this site stores nothing in your browser: no cookie,
+              no local storage and no session storage.
+            </p>
 
-            <!-- Essential Cookies -->
+            <!-- Your answer -->
             <div class="bg-mystic-teal/10 border border-mystic-teal/30 rounded-lg p-6 mb-6">
               <h3 class="text-xl font-medium text-mystic-teal mb-3 flex items-center">
                 <span class="w-3 h-3 bg-mystic-teal rounded-full mr-2"></span>
-                Essential Cookies (Always Active)
+                Your Answer (Kept in Your Browser's Storage)
               </h3>
               <p class="text-moon-silver leading-relaxed mb-4">
-                These cookies are strictly necessary for the website to function properly. They cannot be disabled as they
-                are essential for providing services you request.
+                This is not a cookie. It is kept in your browser's local storage, on your device, and is never sent to us.
               </p>
 
               <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
                   <thead>
                     <tr class="border-b border-mystic-teal/30">
-                      <th class="text-left py-2 font-medium text-mystic-teal">Cookie Name</th>
+                      <th class="text-left py-2 font-medium text-mystic-teal">Name</th>
                       <th class="text-left py-2 font-medium text-mystic-teal">Purpose</th>
                       <th class="text-left py-2 font-medium text-mystic-teal">Duration</th>
                     </tr>
                   </thead>
-                  <tbody class="text-moon-silver">
-                    <tr class="border-b border-mystic-teal/20">
-                      <td class="py-2 font-mono text-xs">gdpr-consent</td>
-                      <td class="py-2">Stores your cookie consent preferences</td>
-                      <td class="py-2">365 days</td>
-                    </tr>
-                    <tr class="border-b border-mystic-teal/20">
-                      <td class="py-2 font-mono text-xs">session_id</td>
-                      <td class="py-2">Maintains your session across pages</td>
-                      <td class="py-2">Session (expires when browser closes)</td>
-                    </tr>
-                    <tr class="border-b border-mystic-teal/20">
-                      <td class="py-2 font-mono text-xs">csrf_token</td>
-                      <td class="py-2">Security protection against cross-site request forgery</td>
-                      <td class="py-2">Session</td>
-                    </tr>
+                  <tbody class="text-moon-silver" data-testid="cookie-own-choices">
                     <tr>
-                      <td class="py-2 font-mono text-xs">theme_preference</td>
-                      <td class="py-2">Remembers your theme preference</td>
-                      <td class="py-2">365 days</td>
+                      <td class="py-2 font-mono text-xs">gd_marketing_consent</td>
+                      <td class="py-2">Your Allow on one of our advertising pages, so that we do not ask again (No thanks is not kept)</td>
+                      <td class="py-2">Until you clear your browser's storage</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Analytics Cookies -->
-            <div class="bg-mystic-violet/10 border border-mystic-violet/30 rounded-lg p-6 mb-6">
-              <h3 class="text-xl font-medium text-mystic-violet mb-3 flex items-center">
-                <span class="w-3 h-3 bg-mystic-violet rounded-full mr-2"></span>
-                Analytics Cookies (Requires Consent)
-              </h3>
-              <p class="text-moon-silver leading-relaxed mb-4">
-                These cookies help us understand how visitors interact with our website by collecting and reporting
-                information anonymously. We use Google Analytics 4 with privacy-enhanced configuration.
-              </p>
-
-              <div class="bg-mystic-violet/20 rounded-lg p-4 mb-4">
-                <h4 class="font-medium text-mystic-violet mb-2">Google Analytics 4 Configuration</h4>
-                <ul class="text-sm text-moon-silver space-y-1">
-                  <li>• IP anonymization enabled</li>
-                  <li>• GDPR Consent Mode v2 compliant</li>
-                  <li>• Enhanced eCommerce disabled (no purchase tracking)</li>
-                  <li>• Data retention set to 26 months (Google standard)</li>
-                  <li>• Advertising features disabled until consent</li>
-                </ul>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
-                  <thead>
-                    <tr class="border-b border-mystic-violet/30">
-                      <th class="text-left py-2 font-medium text-mystic-violet">Cookie Name</th>
-                      <th class="text-left py-2 font-medium text-mystic-violet">Purpose</th>
-                      <th class="text-left py-2 font-medium text-mystic-violet">Duration</th>
-                    </tr>
-                  </thead>
-                  <tbody class="text-moon-silver">
-                    <tr class="border-b border-mystic-violet/20">
-                      <td class="py-2 font-mono text-xs">_ga</td>
-                      <td class="py-2">Distinguishes unique users</td>
-                      <td class="py-2">2 years</td>
-                    </tr>
-                    <tr class="border-b border-mystic-violet/20">
-                      <td class="py-2 font-mono text-xs">_ga_[ID]</td>
-                      <td class="py-2">Stores session state for GA4</td>
-                      <td class="py-2">2 years</td>
-                    </tr>
-                    <tr class="border-b border-mystic-violet/20">
-                      <td class="py-2 font-mono text-xs">_gid</td>
-                      <td class="py-2">Distinguishes users for 24 hours</td>
-                      <td class="py-2">24 hours</td>
-                    </tr>
-                    <tr>
-                      <td class="py-2 font-mono text-xs">_gat</td>
-                      <td class="py-2">Throttles request rate</td>
-                      <td class="py-2">1 minute</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Marketing Cookies -->
+            <!-- Facebook -->
             <div class="bg-ember-orange/10 border border-ember-orange/30 rounded-lg p-6 mb-6">
               <h3 class="text-xl font-medium text-ember-orange mb-3 flex items-center">
                 <span class="w-3 h-3 bg-ember-orange rounded-full mr-2"></span>
-                Marketing Cookies (Requires Consent)
+                Facebook
               </h3>
-              <p class="text-moon-silver leading-relaxed mb-4">
-                These cookies enable personalized book marketing and help us reach readers interested in urban fantasy
-                and paranormal romance genres. They track book interactions and optimize advertising campaigns.
+              <p class="text-moon-silver leading-relaxed mb-4" data-testid="cookie-facebook">
+                We advertise on Facebook. Only the pages our ads link to load Facebook's advertising pixel; the rest of this site never does. On those pages, if your browser's clock is set to a United States time zone, the pixel loads when you open the page. Everywhere else, it loads only if you press Allow. Until you do, this site sends nothing to Facebook.
               </p>
-
-              <div class="bg-ember-orange/20 rounded-lg p-4 mb-4">
-                <h4 class="font-medium text-ember-orange mb-2">Meta Pixel (Facebook) Configuration</h4>
-                <ul class="text-sm text-moon-silver space-y-1">
-                  <li>• iOS 14.5+ App Tracking Transparency compliant</li>
-                  <li>• Event tracking disabled until consent</li>
-                  <li>• Limited Data Use mode when consent denied</li>
-                  <li>• Data retention: 180 days (Meta standard)</li>
-                  <li>• Conversion optimization for book marketing</li>
-                </ul>
-              </div>
+              <p class="text-moon-silver leading-relaxed mb-4">
+                In a United States time zone, Facebook's pixel sets its own cookies when such a page loads, and the page keeps the campaign details from the ad's link until you close the tab. Outside a United States time zone, nothing is stored unless you press Allow. If you do, your answer is kept so that we do not ask again, and the pixel and the page then keep the same things.
+              </p>
 
               <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
                   <thead>
                     <tr class="border-b border-ember-orange/30">
-                      <th class="text-left py-2 font-medium text-ember-orange">Cookie Name</th>
+                      <th class="text-left py-2 font-medium text-ember-orange">Name</th>
                       <th class="text-left py-2 font-medium text-ember-orange">Purpose</th>
                       <th class="text-left py-2 font-medium text-ember-orange">Duration</th>
                     </tr>
                   </thead>
-                  <tbody class="text-moon-silver">
+                  <tbody class="text-moon-silver" data-testid="cookie-ad-pages">
                     <tr class="border-b border-ember-orange/20">
                       <td class="py-2 font-mono text-xs">_fbp</td>
-                      <td class="py-2">Facebook Pixel browser identifier</td>
+                      <td class="py-2">Facebook's own cookie: its pixel's browser identifier</td>
                       <td class="py-2">90 days</td>
                     </tr>
                     <tr class="border-b border-ember-orange/20">
                       <td class="py-2 font-mono text-xs">_fbc</td>
-                      <td class="py-2">Facebook Click ID for conversion tracking</td>
+                      <td class="py-2">Facebook's own cookie: the click code from a Facebook ad's link</td>
                       <td class="py-2">90 days</td>
                     </tr>
+                    <tr class="border-b border-ember-orange/20">
+                      <td class="py-2 font-mono text-xs">gd_landing_from_ad</td>
+                      <td class="py-2">That you reached the page from one of our ads (this site, in the tab's session storage)</td>
+                      <td class="py-2">Until you close the tab</td>
+                    </tr>
                     <tr>
-                      <td class="py-2 font-mono text-xs">fb_pixel_events</td>
-                      <td class="py-2">Stores pending events when offline</td>
-                      <td class="py-2">Session</td>
+                      <td class="py-2 font-mono text-xs">gd_landing_utm</td>
+                      <td class="py-2">The campaign details from the ad's link (this site, in the tab's session storage)</td>
+                      <td class="py-2">Until you close the tab</td>
                     </tr>
                   </tbody>
                 </table>
@@ -196,46 +125,31 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
           <section class="mb-8">
             <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">What Information We Collect</h2>
 
-            <h3 class="text-xl font-medium text-moon-silver mb-3">Analytics Data (With Consent)</h3>
-            <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
-              <li><strong class="text-bone-white">Page Views:</strong> Which pages you visit and how long you stay</li>
-              <li><strong class="text-bone-white">Book Interactions:</strong> Which books you view, click on, or show interest in</li>
-              <li><strong class="text-bone-white">User Journey:</strong> How you navigate through our website</li>
-              <li><strong class="text-bone-white">Search Queries:</strong> What you search for on our site (anonymized)</li>
-              <li><strong class="text-bone-white">Device Information:</strong> Browser type, screen size, operating system</li>
-              <li><strong class="text-bone-white">Traffic Source:</strong> How you found our website (search, social media, direct)</li>
-            </ul>
+            <h3 class="text-xl font-medium text-moon-silver mb-3">Counts</h3>
+            <p class="text-moon-silver leading-relaxed mb-6">
+              See <a href="/privacy-policy#how-we-count-visits" class="text-ember-orange hover:underline">How we count visits</a> in our Privacy Policy.
+            </p>
 
-            <h3 class="text-xl font-medium text-moon-silver mb-3">Marketing Data (With Consent)</h3>
+            <h3 class="text-xl font-medium text-moon-silver mb-3">Marketing Data (Facebook)</h3>
             <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
               <li><strong class="text-bone-white">Book Preferences:</strong> Genres and authors you're interested in</li>
-              <li><strong class="text-bone-white">Conversion Events:</strong> Newsletter signups, book link clicks</li>
+              <li><strong class="text-bone-white">Conversion Events:</strong> Book link clicks on the pages our ads link to</li>
               <li><strong class="text-bone-white">Audience Building:</strong> Creating similar audiences for book marketing</li>
               <li><strong class="text-bone-white">Ad Performance:</strong> How well our book advertisements perform</li>
-              <li><strong class="text-bone-white">Purchase Intent:</strong> Actions indicating interest in purchasing books</li>
             </ul>
-
-            <div class="bg-midnight-purple/50 border border-mystic-violet/30 rounded-lg p-4">
-              <p class="text-moon-silver text-sm">
-                <strong class="text-bone-white">Privacy Note:</strong> All analytics data is processed in aggregate and anonymized.
-                We cannot identify individual users from this data, and it's used solely to improve our
-                content and reach readers interested in our books.
-              </p>
-            </div>
           </section>
 
           <!-- How to Control Cookies -->
           <section class="mb-8">
             <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">How to Control Cookies</h2>
 
-            <h3 class="text-xl font-medium text-moon-silver mb-3">Cookie Consent Banner</h3>
+            <h3 class="text-xl font-medium text-moon-silver mb-3">The Question on Our Advertising Pages</h3>
             <p class="text-moon-silver leading-relaxed mb-4">
-              When you first visit our website, you'll see a cookie consent banner with the following options:
+              Outside a United States time zone, the pages our ads link to ask before Facebook's pixel loads:
             </p>
-            <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
-              <li><strong class="text-bone-white">Accept All:</strong> Enables all cookies including analytics and marketing</li>
-              <li><strong class="text-bone-white">Reject All:</strong> Only essential cookies will be used</li>
-              <li><strong class="text-bone-white">Customize:</strong> Choose specific cookie categories to enable</li>
+            <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6" data-testid="cookie-bar-buttons">
+              <li><strong class="text-bone-white">Allow:</strong> Facebook's pixel loads, and your answer is kept so that we do not ask again</li>
+              <li><strong class="text-bone-white">No thanks:</strong> Nothing loads and nothing is kept; the question is asked again on the next such page</li>
             </ul>
 
             <h3 class="text-xl font-medium text-moon-silver mb-3">Changing Your Preferences</h3>
@@ -243,8 +157,7 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
               You can change your cookie preferences at any time by:
             </p>
             <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
-              <li>Looking for a "Cookie Preferences" link in our website footer</li>
-              <li>Clearing your browser cookies and revisiting our site</li>
+              <li>Clearing your browser's cookies and storage for this site, so the question is asked again</li>
               <li>Contacting us at privacy@gwendemarco.com</li>
             </ul>
 
@@ -274,8 +187,8 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
 
             <div class="bg-ember-orange/10 border border-ember-orange/30 rounded-lg p-4">
               <p class="text-moon-silver text-sm">
-                <strong class="text-ember-orange">Note:</strong> Disabling all cookies may affect website functionality. Essential cookies
-                are required for basic features like remembering your preferences and maintaining security.
+                <strong class="text-ember-orange">Note:</strong> Clearing your browser's storage also clears your answer, and the question
+                is asked again.
               </p>
             </div>
           </section>
@@ -285,24 +198,6 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
             <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">Third-Party Services</h2>
 
             <div class="space-y-6">
-              <div class="border border-dark-border bg-midnight-purple/20 rounded-lg p-6">
-                <h3 class="text-lg font-medium text-bone-white mb-3">Google Analytics 4</h3>
-                <p class="text-moon-silver text-sm leading-relaxed mb-3">
-                  We use Google Analytics to understand how visitors use our website. Google provides comprehensive
-                  privacy controls and data processing agreements.
-                </p>
-                <div class="flex flex-wrap gap-2">
-                  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer"
-                     class="text-xs bg-mystic-violet/20 text-mystic-violet px-2 py-1 rounded hover:bg-mystic-violet/30 transition-colors">
-                    Google Privacy Policy
-                  </a>
-                  <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer"
-                     class="text-xs bg-mystic-violet/20 text-mystic-violet px-2 py-1 rounded hover:bg-mystic-violet/30 transition-colors">
-                    GA Opt-out Browser Add-on
-                  </a>
-                </div>
-              </div>
-
               <div class="border border-dark-border bg-midnight-purple/20 rounded-lg p-6">
                 <h3 class="text-lg font-medium text-bone-white mb-3">Meta Pixel (Facebook)</h3>
                 <p class="text-moon-silver text-sm leading-relaxed mb-3">
@@ -338,9 +233,8 @@ const description = "Cookie Policy for Gwen DeMarco author website. Detailed inf
             <h3 class="text-xl font-medium text-moon-silver mb-3">Retention Periods</h3>
             <div class="bg-midnight-purple/30 rounded-lg p-4 border border-dark-border">
               <ul class="list-disc list-inside text-moon-silver space-y-2">
-                <li><strong class="text-bone-white">Essential Cookies:</strong> Until you clear them or they expire naturally</li>
-                <li><strong class="text-bone-white">Consent Preferences:</strong> 365 days (1 year)</li>
-                <li><strong class="text-bone-white">Analytics Data:</strong> 26 months (Google Analytics standard)</li>
+                <li><strong class="text-bone-white">Your Answer:</strong> Until you clear your browser's storage</li>
+                <li><strong class="text-bone-white">Campaign Details:</strong> Until you close the tab</li>
                 <li><strong class="text-bone-white">Marketing Data:</strong> 180 days (Meta Pixel standard)</li>
               </ul>
             </div>

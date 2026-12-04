@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 
 const title = "Privacy Policy - Gwen DeMarco";
 const description = "Privacy Policy for Gwen DeMarco author website. Learn how we collect, use, and protect your personal information in compliance with GDPR and other privacy regulations.";
+// A fixed date, changed when the words change (not the build date).
+const updated = 'December 4, 2026';
 ---
 
 <Layout title={title} description={description}>
@@ -12,8 +14,8 @@ const description = "Privacy Policy for Gwen DeMarco author website. Learn how w
         <div class="mb-8">
           <h1 class="text-4xl font-primary font-bold text-bone-white mb-4">Privacy Policy</h1>
           <div class="text-sm text-fog-gray space-y-1">
-            <p><strong class="text-moon-silver">Last updated:</strong> {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-            <p><strong class="text-moon-silver">Effective date:</strong> {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+            <p data-testid="privacy-updated"><strong class="text-moon-silver">Last updated:</strong> {updated}</p>
+            <p><strong class="text-moon-silver">Effective date:</strong> {updated}</p>
           </div>
         </div>
 
@@ -43,6 +45,19 @@ const description = "Privacy Policy for Gwen DeMarco author website. Learn how w
             </div>
           </section>
 
+          <!-- How we count visits: the words approved on decision #12505 (GWENDEMARCO.COM), exactly as written;
+               paragraphs 1 and 4 are danegriggs.com's, which Gwen's refer to. Change them only with a new ruling.
+               tests/e2e/privacy-words.spec.ts holds each sentence to the code. -->
+          <section class="mb-8" id="how-we-count-visits" data-testid="how-we-count-visits">
+            <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">How we count visits</h2>
+            <ol class="list-decimal list-outside pl-6 text-moon-silver space-y-4 leading-relaxed">
+              <li data-testid="privacy-words-1">We count how many times each page is opened and how many times each button is pressed. These are totals for the day. A count carries no cookie and no identifier, nothing is stored in your browser to make it, and we do not keep your IP address or any detail of your browser with it. We cannot tell one visitor from another, and we cannot see who buys a book.</li>
+              <li data-testid="privacy-words-2">Facebook. We advertise on Facebook. Only the pages our ads link to load Facebook's advertising pixel; the rest of this site never does. On those pages, if your browser's clock is set to a United States time zone, the pixel loads when you open the page. Everywhere else, it loads only if you press Allow. Until you do, this site sends nothing to Facebook.</li>
+              <li data-testid="privacy-words-3">What is stored in your browser. Only the pages our ads link to store anything. In a United States time zone, Facebook's pixel sets its own cookies when such a page loads, and the page keeps the campaign details from the ad's link until you close the tab. Outside a United States time zone, nothing is stored unless you press Allow. If you do, your answer is kept so that we do not ask again, and the pixel and the page then keep the same things.</li>
+              <li data-testid="privacy-words-4">Who receives your IP address. This site's pages are served by GitHub. Our counts are received by our own services, which run on Cloudflare and Vercel. Like every web host, each of them receives your IP address in order to answer your browser, and keeps its own request logs under its own privacy terms. We do not copy addresses out of those logs or join them to anything. This site loads nothing from Google.</li>
+            </ol>
+          </section>
+
           <!-- Information We Collect -->
           <section class="mb-8">
             <h2 class="text-2xl font-primary font-semibold text-bone-white mb-4 border-b border-dark-border pb-2">Information We Collect</h2>
@@ -51,23 +66,20 @@ const description = "Privacy Policy for Gwen DeMarco author website. Learn how w
             <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
               <li><strong class="text-bone-white">Newsletter Subscriptions:</strong> Email address, name (optional), reading preferences</li>
               <li><strong class="text-bone-white">Contact Forms:</strong> Name, email address, message content</li>
-              <li><strong class="text-bone-white">Account Information:</strong> If you create an account, we collect username, email, and password</li>
               <li><strong class="text-bone-white">Communications:</strong> When you contact us directly, we collect the information you provide</li>
             </ul>
 
             <h3 class="text-xl font-medium text-moon-silver mb-3">Information Collected Automatically</h3>
             <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
-              <li><strong class="text-bone-white">Website Usage Data:</strong> Pages visited, time spent, click patterns, referral sources</li>
-              <li><strong class="text-bone-white">Device Information:</strong> Browser type, operating system, screen resolution, device type</li>
-              <li><strong class="text-bone-white">Location Data:</strong> Approximate location based on IP address (country/region level)</li>
+              <li><strong class="text-bone-white">Counts and Facebook:</strong> See <a href="#how-we-count-visits" class="text-ember-orange hover:underline">How we count visits</a> above</li>
               <li><strong class="text-bone-white">Cookies and Tracking:</strong> See our <a href="/cookie-policy" class="text-ember-orange hover:underline">Cookie Policy</a> for detailed information</li>
             </ul>
 
             <h3 class="text-xl font-medium text-moon-silver mb-3">Third-Party Information</h3>
             <ul class="list-disc list-inside text-moon-silver space-y-2">
               <li><strong class="text-bone-white">Social Media:</strong> If you interact with our social media content, we may receive information from those platforms</li>
-              <li><strong class="text-bone-white">Analytics Partners:</strong> Aggregated and anonymized data from Google Analytics and Meta Pixel</li>
-              <li><strong class="text-bone-white">Book Retailers:</strong> Purchase conversion data (anonymized) when you buy books through our affiliate links</li>
+              <li><strong class="text-bone-white">Analytics Partners:</strong> Aggregated and anonymized data from Facebook's pixel</li>
+              <li><strong class="text-bone-white">Book Retailers:</strong> We cannot see who buys a book</li>
             </ul>
           </section>
 
@@ -107,11 +119,9 @@ const description = "Privacy Policy for Gwen DeMarco author website. Learn how w
 
             <h3 class="text-xl font-medium text-moon-silver mb-3">Service Providers</h3>
             <ul class="list-disc list-inside text-moon-silver space-y-2 mb-6">
-              <li><strong class="text-bone-white">Email Marketing:</strong> Services like Mailchimp or ConvertKit for newsletter delivery</li>
-              <li><strong class="text-bone-white">Analytics:</strong> Google Analytics for website performance analysis</li>
+              <li><strong class="text-bone-white">Email Marketing:</strong> Mailchimp for newsletter delivery</li>
               <li><strong class="text-bone-white">Advertising:</strong> Meta (Facebook) for targeted book marketing campaigns</li>
               <li><strong class="text-bone-white">Hosting:</strong> Web hosting and content delivery network providers</li>
-              <li><strong class="text-bone-white">Payment Processing:</strong> For any paid services or products</li>
             </ul>
 
             <h3 class="text-xl font-medium text-moon-silver mb-3">Legal Requirements</h3>
@@ -148,7 +158,6 @@ const description = "Privacy Policy for Gwen DeMarco author website. Learn how w
             <div class="bg-midnight-purple/30 rounded-lg p-4 border border-dark-border">
               <ul class="list-disc list-inside text-moon-silver space-y-2">
                 <li><strong class="text-bone-white">Newsletter Subscriptions:</strong> Until you unsubscribe or as required by law</li>
-                <li><strong class="text-bone-white">Website Analytics:</strong> 26 months (Google Analytics standard)</li>
                 <li><strong class="text-bone-white">Marketing Data:</strong> 180 days (Meta Pixel standard)</li>
                 <li><strong class="text-bone-white">Contact Communications:</strong> 365 days or until resolution</li>
                 <li><strong class="text-bone-white">Legal Requirements:</strong> As required by applicable law</li>
@@ -203,7 +212,7 @@ const description = "Privacy Policy for Gwen DeMarco author website. Learn how w
               You can manage your cookie preferences at any time through:
             </p>
             <ul class="list-disc list-inside text-moon-silver space-y-2">
-              <li>The cookie consent banner when you first visit our site</li>
+              <li>The Allow / No thanks question on the pages our ads link to</li>
               <li>Your browser settings to block or delete cookies</li>
               <li>Contacting us directly at privacy@gwendemarco.com</li>
             </ul>
