@@ -38,6 +38,8 @@ languages:
     url: https://www.amazon.de/dp/B0FB6DJ7G3
   - language: Spanish
     url: https://www.amazon.es/dp/B0F7GY26Y7/
+asin: B0CKZHXBB2
+paperbackAsin: B0CMJ5W8R3
 ---
 # The Mudlark
 

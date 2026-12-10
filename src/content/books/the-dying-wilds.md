@@ -34,6 +34,8 @@ languages:
     url: https://www.amazon.de/dp/B0FCJRJWSH
   - language: Spanish
     url: https://www.amazon.es/dp/B0F8D65Z8Z
+asin: B0CY38RQ5G
+paperbackAsin: B0DKD54T1R
 ---
 # The Dying Wilds
 

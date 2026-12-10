@@ -242,7 +242,9 @@ Typography uses Cinzel for mystical headers and Inter for readable body text.
 | `metaPixelId` | `src/content/settings/site-config.md` | No pixel loads. When set, it loads without a consent click if the browser's time zone is a US zone. Anyone else, including visitors whose zone can't be read, sees an in-page Allow/No thanks bar first |
 | `pressCtrEndpoint` | `src/content/settings/site-config.md` | Clicks are counted only as the custom pixel events `LandingClickKU` / `LandingClickBuy` / `LandingClickPaperback`. When set, each click also POSTs a keepalive `press.landing.ctr` beacon. `PageView` carries the visitor's `utm_campaign` as `campaign`; the click events and the beacon carry it too, and every `utm_*` on the page's URL unchanged |
 
-The "Prefer paper? Book 1 in paperback →" link (`PAPERBACK_URL`), the one-line book hooks (`BOOK_HOOKS`) and the review picks are constants at the top of the page file.
+The page's English words and picks — the review ids (and excerpts), the one-line book hooks, the title, hook, tagline and the "Prefer paper? Book 1 in paperback →" link (default: book one's `paperbackAsin`) — are in `BOX_SETS` at the top of `src/components/landing/BoxSetPage.astro`, one entry per series with a box-set page.
+
+`/series/kingdom-of-erishum/box-set` is the second, in English only: the Kingdom of Erishum box set (`boxSetAsin` B0DXFWZS7Y, `boxSetSlug` `erishum-boxset`). Its entry sets `seriesStart`, which adds a start-the-series door below the covers: book one of the `readingOrder` (The Mudlark) with its own Kindle+ / Kindle / Print buttons, `target` `series-start` and product `the-mudlark`; the box set's own buttons then carry `target` `erishum-boxset`. A door button whose book has no `asin` / `paperbackAsin` is left out, never a search. Sophie's entry has no `seriesStart`, so its page is unchanged.
 
 The page uses the slim landing chrome (`<Layout landing>`): the name mark linking home, and a footer with only the legal links. The three review quotes are picked by testimonial id at the top of the page file. Resized covers and the 1200x630 `og:image` are in `public/images/landing/`.
 

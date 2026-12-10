@@ -31,43 +31,115 @@ import { formatCount, formatRating } from '../../i18n/landing';
 
 interface Props {
   lang: LandingLang;
+  /** The series whose box set this page sells; default Sophie Feegle */
+  series?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, series: seriesSlug = 'sophie-feegle' } = Astro.props;
 const t = LANDING_STRINGS[lang];
 const english = lang === 'en';
 const market = LANG_MARKET[lang];
 
-const SERIES_SLUG = 'sophie-feegle';
+const SERIES_SLUG = seriesSlug;
 const PATH = `/series/${SERIES_SLUG}/box-set/`;
-// Short, whole Amazon reviews: the pull-quote under the hero, then four lower down.
-// Placeholders until the box-set review quotes land on signals #2684.
-const PULL_QUOTE_ID = '2024-04-11-map-verified-false-featured-false-date-2024-04-11-booktitle-odd-times-for-sophie-feegle-reviewername-mrs-dustbunny-reviewerplatform-amazon-quote-holy-wow-nan-amazing-storyline-with-enough-twist-to-make-your-head-spin';
-// Each names something specific; four different books. `excerpt` replaces a long
-// review's body, with an ellipsis wherever text is cut.
-const REVIEWS: { id: string; excerpt?: string }[] = [
-  {
-    id: '2023-10-07-map-verified-false-featured-false-date-2023-10-07-booktitle-odds-and-ends-reviewername-bglanton-reviewerplatform-amazon-quote-absolutely-love-this-series-nits-an-absolute-joy-to-read-these-books-they-have-twists',
-    excerpt: 'It’s an absolute joy to read these books. They have twists, revelations, the whole nine yards. … The familiar tropes are dusted off and spun in new and interesting directions. Highly recommended.',
+// Each box set with a page: /series/<slug>/box-set (and /<lang>/… for the editions it has).
+// Its English words and picks are here, at the top of the page file; its ASIN, slug and
+// prices are series CMS fields.
+interface BoxSetCopy {
+  /** Short, whole Amazon reviews (or excerpts): the pull-quote under the hero, then the rest lower down. */
+  pullQuote: string;
+  /** `excerpt` replaces a long review's body, with an ellipsis wherever text is cut. */
+  pullQuoteExcerpt?: string;
+  reviews: { id: string; excerpt?: string }[];
+  /** One line under each cover, lifted from each book's page; short enough not to wrap at
+   *  phone width. (Another language: each book edition's `hook`.) */
+  bookHooks: Record<string, string>;
+  /** Book 1 in paperback: a quiet link that measures interest in print. Default: book one's paperbackAsin. */
+  paperbackUrl?: string;
+  seriesName: string;
+  title: string;
+  hook: string;
+  tagline: string;
+  pageTitle: string;
+  description: (kindlePlus: string) => string;
+  /** The buttons' fallback when the series has no boxSetAsin */
+  searchTerms: string;
+  defaultCover: string;
+  /** A start-the-series door below the covers: book one of readingOrder, with its own
+   *  KU / Kindle / Print buttons (target series-start, product the book's slug). */
+  seriesStart?: { title: string; line: string };
+}
+
+const BOX_SETS: Record<string, BoxSetCopy> = {
+  'sophie-feegle': {
+    // Placeholders until the box-set review quotes land on signals #2684.
+    pullQuote: '2024-04-11-map-verified-false-featured-false-date-2024-04-11-booktitle-odd-times-for-sophie-feegle-reviewername-mrs-dustbunny-reviewerplatform-amazon-quote-holy-wow-nan-amazing-storyline-with-enough-twist-to-make-your-head-spin',
+    // Each names something specific; four different books.
+    reviews: [
+      {
+        id: '2023-10-07-map-verified-false-featured-false-date-2023-10-07-booktitle-odds-and-ends-reviewername-bglanton-reviewerplatform-amazon-quote-absolutely-love-this-series-nits-an-absolute-joy-to-read-these-books-they-have-twists',
+        excerpt: 'It’s an absolute joy to read these books. They have twists, revelations, the whole nine yards. … The familiar tropes are dusted off and spun in new and interesting directions. Highly recommended.',
+      },
+      { id: '2024-12-28-map-verified-false-featured-false-date-2024-12-28-booktitle-sophie-and-the-odd-ones-reviewername-anne-reviewerplatform-amazon-quote-thoroughly-enjoyable-ngreat-plot-great-pacing-well-developed-and-believable-charact' },
+      {
+        id: '2024-04-17-map-verified-false-featured-false-date-2024-04-17-booktitle-sophie-feegle-box-set-reviewername-rhonda-jones-reviewerplatform-amazon-quote-awesome-nthis-series-has-a-great-cast-of-characters-each-book-takes-up-after-t',
+        excerpt: '… It starts with a human woman (Sophie) who is down on her luck, but due to an act of kindness, gets a job as a coroner’s assistant. There she learns she has an unusual gift. When she touches a corpse she can see how that person died. … Book 5 had an absolutely awesome ending!!!',
+      },
+      { id: '2021-12-28-map-verified-false-featured-false-date-2021-12-28-booktitle-portents-and-oddities-reviewername-lastenia-s-reviewerplatform-amazon-quote-excellent-series-nthis-author-is-new-to-me-and-quickly-becoming-a-favorite-the' },
+    ],
+    bookHooks: {
+      'sophie-and-the-odd-ones': 'Her calling: the morgue’s graveyard shift.',
+      'portents-and-oddities': 'She gets visions of the victims’ deaths.',
+      'odd-times-for-sophie-feegle': 'Murders in a mythical-run town.',
+      'against-all-odds': 'Undercover at a Vegas shifter fight club.',
+      'odds-and-ends': 'The finale: who Sophie truly is.',
+    },
+    paperbackUrl: 'https://www.amazon.com/dp/B08CWM839H',
+    seriesName: 'Sophie Feegle',
+    title: 'The Sophie Feegle Box Set',
+    hook: 'The dead keep their secrets at the San Francisco City Morgue. Until Sophie touches them.',
+    tagline: 'Snarky heroines. Grumpy heroes. Found family.',
+    pageTitle: 'The Sophie Feegle Box Set: All Five Books | Gwen DeMarco',
+    description: (kindlePlus) => `All five Sophie Feegle urban fantasy novels in one box set. Snarky heroines. Grumpy heroes. Found family. Free for ${kindlePlus} members.`,
+    searchTerms: 'Sophie Feegle Box Set Gwen DeMarco',
+    defaultCover: '/images/boxset.png',
   },
-  { id: '2024-12-28-map-verified-false-featured-false-date-2024-12-28-booktitle-sophie-and-the-odd-ones-reviewername-anne-reviewerplatform-amazon-quote-thoroughly-enjoyable-ngreat-plot-great-pacing-well-developed-and-believable-charact' },
-  {
-    id: '2024-04-17-map-verified-false-featured-false-date-2024-04-17-booktitle-sophie-feegle-box-set-reviewername-rhonda-jones-reviewerplatform-amazon-quote-awesome-nthis-series-has-a-great-cast-of-characters-each-book-takes-up-after-t',
-    excerpt: '… It starts with a human woman (Sophie) who is down on her luck, but due to an act of kindness, gets a job as a coroner’s assistant. There she learns she has an unusual gift. When she touches a corpse she can see how that person died. … Book 5 had an absolutely awesome ending!!!',
+  'kingdom-of-erishum': {
+    // From the three books' own testimonials (signals #13362): a Goodreads pull-quote on the
+    // trilogy's ending, then one Amazon review per book. The excerpts cut only the lines
+    // about the audiobook narration (this page sells the Kindle box set).
+    pullQuote: '2025-02-26-map-verified-false-featured-false-date-2025-02-26-booktitle-the-dying-wilds-reviewername-aighmi-reviewerplatform-goodreads-quote-what-a-satisfying-conclusion-to-this-dystopian-trilogy-in-fact-it-is-so-skillfully-co',
+    pullQuoteExcerpt: 'What a satisfying conclusion to this dystopian trilogy! In fact, it is so skillfully completed that it absolutely exceeded my expectation. The plot is intricate and full of twists I did not see coming; the different storylines are fascinating and involve both joy and tragedy; the characters have vivid growth, showing courage, loyalty, and determination. … Definitely recommend...this will stay with me for a long time.',
+    reviews: [
+      { id: '2023-11-18-map-verified-false-featured-false-date-2023-11-18-booktitle-the-mudlark-reviewername-j-armstrong-reviewerplatform-amazon-quote-great-new-series-nthe-mudlark-is-set-in-a-kingdom-of-great-wealth-and-great-suffering-ny' },
+      { id: '2023-12-31-map-verified-false-featured-false-date-2023-12-31-booktitle-the-gutter-shrike-reviewername-judith-parsley-reviewerplatform-amazon-quote-couldnt-put-it-down-nfirst-the-mudlark-and-then-the-gutter-shrike-the-mudlark-i' },
+      {
+        id: '2025-01-12-map-verified-false-featured-false-date-2025-01-12-booktitle-the-dying-wilds-reviewername-laura-reviewerplatform-amazon-quote-the-ending-was-great-ni-enjoyed-book-three-as-much-as-the-first-two-books-in-the-trilogy-my',
+        excerpt: 'I enjoyed book three as much as the first two books in the trilogy. My attention was grabbed from the opening paragraphs until the end as I had to find out what happened. I liked Nyssa and Vallen. I admired their commitment to each other and to their desire to save their people. I was entertained by the twists and the almost non-stop action. I was sad that the final chapter of Nyssa\'s and Vallen\'s story was complete. …',
+      },
+    ],
+    // From the series page's line for each book
+    bookHooks: {
+      'the-mudlark': 'Born in mud and raised in shadows.',
+      'the-gutter-shrike': 'From shrike to sacrifice.',
+      'the-dying-wilds': 'The Dying Wilds are the battlefield.',
+    },
+    seriesName: 'Kingdom of Erishum',
+    title: 'The Kingdom of Erishum Box Set',
+    hook: 'In Erishum, the walls keep the monsters out — and the secrets in.',
+    tagline: 'Underdog heroine. Slow-burn romance. A complete trilogy.',
+    pageTitle: 'The Kingdom of Erishum Box Set: All Three Books | Gwen DeMarco',
+    description: (kindlePlus) => `All three Kingdom of Erishum fantasy novels in one box set. Underdog heroine. Slow-burn romance. A complete trilogy. Free for ${kindlePlus} members.`,
+    searchTerms: 'Kingdom of Erishum Box Set Gwen DeMarco',
+    defaultCover: '/images/kingdom-of-erishum_set.jpg',
+    seriesStart: {
+      title: 'Or start with book 1: The Mudlark',
+      line: 'A mudlark digs something out of the river that should not exist.',
+    },
   },
-  { id: '2021-12-28-map-verified-false-featured-false-date-2021-12-28-booktitle-portents-and-oddities-reviewername-lastenia-s-reviewerplatform-amazon-quote-excellent-series-nthis-author-is-new-to-me-and-quickly-becoming-a-favorite-the' },
-];
-// One line under each cover, lifted from each book's page. Keep them short enough
-// not to wrap at phone width. (Another language: each book edition's `hook`.)
-const BOOK_HOOKS: Record<string, string> = {
-  'sophie-and-the-odd-ones': 'Her calling: the morgue’s graveyard shift.',
-  'portents-and-oddities': 'She gets visions of the victims’ deaths.',
-  'odd-times-for-sophie-feegle': 'Murders in a mythical-run town.',
-  'against-all-odds': 'Undercover at a Vegas shifter fight club.',
-  'odds-and-ends': 'The finale: who Sophie truly is.',
 };
-// Book 1 in paperback: a quiet link that measures interest in print.
-const PAPERBACK_URL = 'https://www.amazon.com/dp/B08CWM839H';
+const box = BOX_SETS[SERIES_SLUG];
+if (!box) throw new Error(`No box-set page copy for ${SERIES_SLUG}`);
 const BLURB_PARAGRAPHS = 3;
 
 const series = await getEntry('series', SERIES_SLUG);
@@ -81,7 +153,7 @@ const books = readingOrder
   .map((slug) => allBooks.find((book) => book.id === slug))
   .filter((book): book is NonNullable<typeof book> => Boolean(book));
 const bookTitle = (book: (typeof books)[number]) => editionOf('books', book, lang)?.title ?? book.data.title;
-const bookHook = (book: (typeof books)[number]) => (english ? BOOK_HOOKS[book.id] : editionOf('books', book, lang)?.hook);
+const bookHook = (book: (typeof books)[number]) => (english ? box.bookHooks[book.id] : editionOf('books', book, lang)?.hook);
 
 // Reader quotes: English reviews on the English page; another language only shows its
 // edition's own (a translated English review is not a review).
@@ -90,12 +162,13 @@ const toReview = (id: string, excerpt?: string) => {
   const review = findReview(testimonials, id, excerpt);
   if (!review) return undefined;
   const book = books.find((b) => b.id === review.bookId);
-  const about = book ? book.data.title : 'the Sophie Feegle Box Set';
-  return { ...review, cite: `${review.reviewer}, Amazon review of ${about}` };
+  const about = book ? book.data.title : `the ${box.seriesName} Box Set`;
+  const platform = testimonials.find((entry) => entry.id === id)?.data.reviewerPlatform;
+  return { ...review, cite: `${review.reviewer}, ${platform === 'goodreads' ? 'Goodreads' : 'Amazon'} review of ${about}` };
 };
-const pullQuote = english ? toReview(PULL_QUOTE_ID) : undefined;
+const pullQuote = english ? toReview(box.pullQuote, box.pullQuoteExcerpt) : undefined;
 const reviews = english
-  ? REVIEWS.map((r) => toReview(r.id, r.excerpt)).filter((r): r is NonNullable<typeof r> => Boolean(r))
+  ? box.reviews.map((r) => toReview(r.id, r.excerpt)).filter((r): r is NonNullable<typeof r> => Boolean(r))
   : edition!.reviews.map((r) => ({ title: r.title ?? '', body: r.body, cite: t.reviewCite(r.reviewer) }));
 // An edition's review keeps its reviewer's line breaks (white-space: pre-line); the English
 // excerpts are single lines. A style attribute, not a utility class, so the shared stylesheet
@@ -123,26 +196,59 @@ const bookOneEdition = bookOne && editionOf('books', bookOne, lang);
 const amazonBase = english
   ? asin
     ? `https://www.amazon.com/dp/${asin}`
-    : 'https://www.amazon.com/s?k=Sophie+Feegle+Box+Set+Gwen+DeMarco&i=digital-text'
+    : amazonSearch(box.searchTerms)
   : amazonDp(edition!.asin, market);
 const paperbackUrl = english
-  ? PAPERBACK_URL
+  ? box.paperbackUrl ?? amazonDp(bookOne?.data.paperbackAsin)
   : amazonDp(bookOneEdition?.paperbackAsin, market) ||
     amazonDp(edition!.paperbackAsin, market) ||
     amazonSearch(`${bookOne ? bookTitle(bookOne) : edition!.title} Gwen DeMarco`, true, market);
+const tags = english ? siteConfig?.data.attributionTags : withFixtureTags(siteConfig?.data.attributionTags);
+const boxSetProduct = series.data.boxSetSlug?.trim() || `${SERIES_SLUG}-box-set`;
 const { links, missing } = doorLinks(
   {
     target: '',
     kindleUrl: amazonBase,
     paperbackUrl,
-    product: series.data.boxSetSlug?.trim() || `${SERIES_SLUG}-box-set`,
+    product: boxSetProduct,
     printProduct: readingOrder[0] ?? '',
   },
-  english ? siteConfig?.data.attributionTags : withFixtureTags(siteConfig?.data.attributionTags),
+  tags,
 );
 
-// A hidden KU button (an edition not in KU) is not a missing tag.
-const missingTags = missing.filter((m) => m.door !== 'ku' || showKU);
+// The start-the-series door (English, when the series' copy asks for one): book one of
+// readingOrder itself, never seriesDoor(), which would answer with this box set. No ASIN,
+// no button: a /dp link or nothing, never a search.
+const startCopy = english ? box.seriesStart : undefined;
+const startDoor = startCopy && bookOne
+  ? (() => {
+      const door = {
+        target: 'series-start',
+        kindleUrl: amazonDp(bookOne.data.asin),
+        paperbackUrl: amazonDp(bookOne.data.paperbackAsin),
+        product: bookOne.id,
+        printProduct: bookOne.id,
+      };
+      const built = doorLinks(door, tags);
+      return {
+        ...startCopy,
+        book: bookOne,
+        links: built.links,
+        missing: built.missing.filter((m) => m.href),
+        hasKindle: Boolean(door.kindleUrl),
+        hasPrint: Boolean(door.paperbackUrl),
+        price: money(bookOne.data.price),
+      };
+    })()
+  : undefined;
+// With doors, every button says which door it is: the box set's are its product slug.
+const boxSetTarget = startDoor ? boxSetProduct : undefined;
+
+// A hidden KU button (an edition not in KU), or a link left out for want of an ASIN, is not a missing tag.
+const missingTags = [
+  ...missing.filter((m) => (m.door !== 'ku' || showKU) && m.href),
+  ...(startDoor?.missing ?? []),
+];
 
 const price = english ? money(series.data.boxSetPrice) : (edition!.price?.trim() ?? '');
 const separatePrice = english ? money(series.data.boxSetSeparatePrice) : (edition!.separatePrice?.trim() ?? '');
@@ -157,16 +263,16 @@ const pitch = (english ? series.data.boxSetBlurb?.trim() || series.data.descript
   .slice(0, BLURB_PARAGRAPHS);
 
 // The product's words: English's own, or the edition's.
-const title = english ? 'The Sophie Feegle Box Set' : edition!.title;
-const hook = english ? 'The dead keep their secrets at the San Francisco City Morgue. Until Sophie touches them.' : edition!.hook;
-const tagline = english ? 'Snarky heroines. Grumpy heroes. Found family.' : edition!.tagline;
+const title = english ? box.title : edition!.title;
+const hook = english ? box.hook : edition!.hook;
+const tagline = english ? box.tagline : edition!.tagline;
 const closing = [tagline, t.allOneClick(books.length)].filter(Boolean).join(' ');
-const pageTitle = english ? 'The Sophie Feegle Box Set: All Five Books | Gwen DeMarco' : t.boxSetTitle(title, books.length);
+const pageTitle = english ? box.pageTitle : t.boxSetTitle(title, books.length);
 const description = english
-  ? `All five Sophie Feegle urban fantasy novels in one box set. Snarky heroines. Grumpy heroes. Found family. Free for ${kindlePlusName(formerlyKU)} members.`
+  ? box.description(kindlePlusName(formerlyKU))
   : t.boxSetDescription(title, books.length, showKU, formerlyKU);
 const editionCover = edition?.cover;
-const heroCover = landingImage(editionCover ?? series.data.cover ?? '/images/boxset.png', 640, 'webp');
+const heroCover = landingImage(editionCover ?? series.data.cover ?? box.defaultCover, 640, 'webp');
 const ogImage = `/images/landing/${SERIES_SLUG}-box-set${editionCover ? `-${lang}` : ''}-og.jpg`;
 const ratingText = formatRating(t, rating);
 const ratingCountText = formatCount(t, ratingCount);
@@ -191,7 +297,7 @@ const alternates = langs.length > 1
         <section class="grid sm:grid-cols-[minmax(0,14rem)_1fr] gap-6 sm:gap-8 items-center">
           <img
             src={heroCover}
-            alt={t.boxSetCoverAlt('Sophie Feegle', books.length, title)}
+            alt={t.boxSetCoverAlt(box.seriesName, books.length, title)}
             width="640"
             height="658"
             class="w-full max-w-[13rem] sm:max-w-none mx-auto drop-shadow-[0_20px_35px_rgba(107,70,193,0.35)]"
@@ -221,7 +327,7 @@ const alternates = langs.length > 1
         {pullQuote && (
           <figure class="mt-8 border-l-4 border-ember-orange pl-5">
             <blockquote>
-              <p class="font-primary text-2xl text-bone-white mb-2">“{pullQuote.title}”</p>
+              {pullQuote.title && <p class="font-primary text-2xl text-bone-white mb-2">“{pullQuote.title}”</p>}
               <p class="text-moon-silver">{pullQuote.body}</p>
             </blockquote>
             <figcaption class="mt-2 text-sm text-fog-gray">{pullQuote.cite}</figcaption>
@@ -257,6 +363,62 @@ const alternates = langs.length > 1
           </ol>
         </section>
 
+        {startDoor && (
+          <!-- Start the series: book one, its own three buttons -->
+          <section class="mt-10">
+            <article
+              data-door="series-start"
+              class="card p-5 sm:p-6 border border-mystic-violet/25 transition-shadow hover:shadow-[0_0_30px_rgba(107,70,193,0.25)] max-w-xl"
+            >
+              <div class="flex gap-4 items-start mb-5">
+                {startDoor.book.data.cover && (
+                  <img
+                    src={landingImage(startDoor.book.data.cover, 400)}
+                    alt={t.coverOf(startDoor.book.data.title)}
+                    width="400"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-20 sm:w-24 shrink-0 rounded-md aspect-[2/3] object-cover shadow-lg shadow-mystic-violet/20"
+                  />
+                )}
+                <div class="min-w-0">
+                  <p class="text-xs uppercase tracking-wider text-mystic-teal mb-1">{box.seriesName} · {t.book(1)}</p>
+                  <h2 class="font-primary text-xl font-bold text-bone-white leading-tight mb-2">{startDoor.title}</h2>
+                  <p class="text-sm text-moon-silver">{startDoor.line}</p>
+                </div>
+              </div>
+              {startDoor.book.data.rating > 0 && startDoor.book.data.ratingCount > 0 && (
+                <div class="flex items-center gap-1.5 text-sm text-moon-silver mb-4">
+                  <StarRating rating={startDoor.book.data.rating} size="w-3.5 h-3.5" id="box-set-series-start" />
+                  <span>{formatRating(t, startDoor.book.data.rating)} · {formatCount(t, startDoor.book.data.ratingCount)} {t.ratings}</span>
+                </div>
+              )}
+              {startDoor.hasKindle && (
+                <>
+                  <a href={startDoor.links.ku} data-landing-cta="ku" data-landing-target="series-start" class="btn btn-primary btn-lg w-full !text-base !px-4">
+                    {t.readFree}
+                  </a>
+                  <p class="text-xs text-fog-gray text-center mt-1 mb-3">{t.freeFor}{formerlyKU && <> · <span class="whitespace-nowrap" data-formerly-ku>{t.formerlyKU}</span></>}</p>
+                  <a href={startDoor.links.buy} data-landing-cta="buy" data-landing-target="series-start" class="btn btn-secondary btn-lg w-full !text-base !px-4">
+                    {t.buyKindle(startDoor.price)}
+                  </a>
+                </>
+              )}
+              {startDoor.hasPrint && (
+                <a
+                  href={startDoor.links.paperback}
+                  data-landing-cta="paperback"
+                  data-landing-target="series-start"
+                  class="btn btn-lg w-full !text-base !px-4 mt-3 !border-fog-gray/40 text-moon-silver hover:!border-mystic-violet hover:text-bone-white hover:shadow-violet-glow hover:-translate-y-0.5"
+                >
+                  {t.buyPaperback}
+                </a>
+              )}
+            </article>
+          </section>
+        )}
+
         <!-- Pitch -->
         <section class="mt-12 prose prose-lg max-w-none">
           {pitch.map((paragraph) => <p>{paragraph}</p>)}
@@ -288,19 +450,19 @@ const alternates = langs.length > 1
           <div class="lg:hidden max-w-md mx-auto">
             {showKU && (
               <>
-                <a href={links.ku} data-landing-cta="ku" class="btn btn-primary btn-lg w-full">
+                <a href={links.ku} data-landing-cta="ku" data-landing-target={boxSetTarget} class="btn btn-primary btn-lg w-full">
                   {t.readFree}
                 </a>
                 <p class="text-sm text-fog-gray text-center mt-1 mb-3">{t.freeFor}{formerlyKU && <> · <span class="whitespace-nowrap" data-formerly-ku>{t.formerlyKU}</span></>}</p>
               </>
             )}
-            <a href={links.buy} data-landing-cta="buy" class="btn btn-secondary btn-lg w-full">
+            <a href={links.buy} data-landing-cta="buy" data-landing-target={boxSetTarget} class="btn btn-secondary btn-lg w-full">
               {buyLabel}
             </a>
             {valueLine && <p class="text-sm text-fog-gray text-center mt-1">{valueLine}</p>}
-            <p class="text-center mt-4">
-              <a href={links.paperback} data-landing-cta="paperback" class="text-sm text-fog-gray underline underline-offset-2 hover:text-moon-silver">{t.preferPaper}</a>
-            </p>
+            {paperbackUrl && <p class="text-center mt-4">
+              <a href={links.paperback} data-landing-cta="paperback" data-landing-target={boxSetTarget} class="text-sm text-fog-gray underline underline-offset-2 hover:text-moon-silver">{t.preferPaper}</a>
+            </p>}
           </div>
         </section>
       </div>
@@ -319,19 +481,19 @@ const alternates = langs.length > 1
           )}
           {showKU && (
             <>
-              <a href={links.ku} data-landing-cta="ku" class="btn btn-primary btn-lg w-full !text-base !px-4">
+              <a href={links.ku} data-landing-cta="ku" data-landing-target={boxSetTarget} class="btn btn-primary btn-lg w-full !text-base !px-4">
                 {t.readFree}
               </a>
               <p class="text-sm text-fog-gray text-center mt-1 mb-4">{t.freeFor}{formerlyKU && <> · <span class="whitespace-nowrap" data-formerly-ku>{t.formerlyKU}</span></>}</p>
             </>
           )}
-          <a href={links.buy} data-landing-cta="buy" class="btn btn-secondary btn-lg w-full !text-base !px-4">
+          <a href={links.buy} data-landing-cta="buy" data-landing-target={boxSetTarget} class="btn btn-secondary btn-lg w-full !text-base !px-4">
             {buyLabel}
           </a>
           {valueLine && <p class="text-sm text-fog-gray text-center mt-1">{valueLine}</p>}
-          <p class="text-center mt-4">
-            <a href={links.paperback} data-landing-cta="paperback" class="text-sm text-fog-gray underline underline-offset-2 hover:text-moon-silver">{t.preferPaper}</a>
-          </p>
+          {paperbackUrl && <p class="text-center mt-4">
+            <a href={links.paperback} data-landing-cta="paperback" data-landing-target={boxSetTarget} class="text-sm text-fog-gray underline underline-offset-2 hover:text-moon-silver">{t.preferPaper}</a>
+          </p>}
           {amazonBadge && (
             <img src={amazonBadge} alt={t.availableAtAmazon} class="h-10 w-auto mx-auto mt-5" loading="lazy" />
           )}
@@ -344,13 +506,13 @@ const alternates = langs.length > 1
       <div class="max-w-md mx-auto">
         {showKU && (
           <>
-            <a href={links.ku} data-landing-cta="ku" class="btn btn-primary btn-lg w-full">
+            <a href={links.ku} data-landing-cta="ku" data-landing-target={boxSetTarget} class="btn btn-primary btn-lg w-full">
               {t.readFree}
             </a>
             <p class="text-xs text-fog-gray text-center mt-1 mb-2">{t.freeFor}{formerlyKU && <> · <span class="whitespace-nowrap" data-formerly-ku>{t.formerlyKU}</span></>}</p>
           </>
         )}
-        <a href={links.buy} data-landing-cta="buy" class="btn btn-secondary btn-lg w-full">
+        <a href={links.buy} data-landing-cta="buy" data-landing-target={boxSetTarget} class="btn btn-secondary btn-lg w-full">
           {buyLabel}
         </a>
         {valueLine && <p class="text-xs text-fog-gray text-center mt-1">{valueLine}</p>}
@@ -359,7 +521,7 @@ const alternates = langs.length > 1
   </main>
 
   <LandingScript
-    page="sophie-feegle-box-set"
+    page={`${SERIES_SLUG}-box-set`}
     market={market}
     missingTags={missingTags}
     pixelId={siteConfig?.data.metaPixelId}

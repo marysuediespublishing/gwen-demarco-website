@@ -32,6 +32,10 @@ readingOrder:
   - the-gutter-shrike
   - the-dying-wilds
 featured: false
+# The box set (Press Books pub_book_025, "Kingdom of Erishum Trilogy · Box Set 1-3"): Kindle,
+# in Kindle Unlimited; /series/kingdom-of-erishum/box-set. boxSetSlug is its Attribution key.
+boxSetAsin: B0DXFWZS7Y
+boxSetSlug: erishum-boxset
 ---
 # Kingdom of Erishum Trilogy
 

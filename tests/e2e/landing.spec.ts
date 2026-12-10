@@ -405,6 +405,92 @@ test.describe('Asphalt Coven landing page (book one: no series-start door)', () 
   });
 });
 
+test.describe('Kingdom of Erishum box-set page (signals #13362)', () => {
+  test.use({ timezoneId: 'America/New_York' });
+  const ERISHUM = '/series/kingdom-of-erishum/box-set/';
+  const ERISHUM_SET = 'https://www.amazon.com/dp/B0DXFWZS7Y';
+  const MUDLARK = 'https://www.amazon.com/dp/B0CKZHXBB2';
+  const MUDLARK_PRINT = 'https://www.amazon.com/dp/B0CMJ5W8R3';
+  const ID = {
+    aighmi: '2025-02-26-map-verified-false-featured-false-date-2025-02-26-booktitle-the-dying-wilds-reviewername-aighmi-reviewerplatform-goodreads-quote-what-a-satisfying-conclusion-to-this-dystopian-trilogy-in-fact-it-is-so-skillfully-co',
+    armstrong: '2023-11-18-map-verified-false-featured-false-date-2023-11-18-booktitle-the-mudlark-reviewername-j-armstrong-reviewerplatform-amazon-quote-great-new-series-nthe-mudlark-is-set-in-a-kingdom-of-great-wealth-and-great-suffering-ny',
+    parsley: '2023-12-31-map-verified-false-featured-false-date-2023-12-31-booktitle-the-gutter-shrike-reviewername-judith-parsley-reviewerplatform-amazon-quote-couldnt-put-it-down-nfirst-the-mudlark-and-then-the-gutter-shrike-the-mudlark-i',
+    laura: '2025-01-12-map-verified-false-featured-false-date-2025-01-12-booktitle-the-dying-wilds-reviewername-laura-reviewerplatform-amazon-quote-the-ending-was-great-ni-enjoyed-book-three-as-much-as-the-first-two-books-in-the-trilogy-my',
+  };
+  /** A testimonial's words as the file has them, whitespace collapsed. */
+  const words = (id: string) =>
+    matter(readFileSync(`src/content/testimonials/${id}.md`, 'utf8')).data.quote.replace(/\s+/g, ' ').trim() as string;
+
+  test('the box set door and the Mudlark door: every button a tagged /dp/ link with its door as target; no audiobook, no DE/FR', async ({ page, request }) => {
+    await stubOutside(page);
+    await page.goto(`${ERISHUM}?utm_campaign=x`);
+    await expect(page.locator('h1')).toHaveText('The Kingdom of Erishum Box Set');
+    const buttons = await page.locator('[data-landing-cta]').evaluateAll((els) =>
+      els.map((el) => [(el as HTMLElement).dataset.landingCta, (el as HTMLElement).dataset.landingTarget, (el as HTMLAnchorElement).href]),
+    );
+    const boxSet = [
+      ['ku', 'erishum-boxset', taggedLink('erishum-boxset', 'ku', ERISHUM_SET)],
+      ['buy', 'erishum-boxset', taggedLink('erishum-boxset', 'buy', ERISHUM_SET)],
+    ];
+    const bookOnePaper = ['paperback', 'erishum-boxset', taggedLink('the-mudlark', 'paperback', MUDLARK_PRINT)];
+    expect(buttons).toEqual([
+      // the Mudlark door, below the covers
+      ['ku', 'series-start', taggedLink('the-mudlark', 'ku', MUDLARK)],
+      ['buy', 'series-start', taggedLink('the-mudlark', 'buy', MUDLARK)],
+      ['paperback', 'series-start', taggedLink('the-mudlark', 'paperback', MUDLARK_PRINT)],
+      // the box set: closing pair (phone), sidebar (desktop), fixed bar (phone)
+      ...boxSet, bookOnePaper, ...boxSet, bookOnePaper, ...boxSet,
+    ]);
+    // Rule 33: every Amazon link on the page is amazon.com/dp/<ASIN>, with at most its Attribution tag
+    const amazon = await page.locator('a[href*="amazon."], a[href*="amzn."]').evaluateAll((els) => els.map((el) => (el as HTMLAnchorElement).href));
+    expect(amazon.length).toBe(buttons.length);
+    expect(amazon.every((h) => /^https:\/\/www\.amazon\.com\/dp\/[0-9A-Z]{10}(\?maas=[^&]+&ref_=aa_maas&tag=maas)?$/.test(h))).toBe(true);
+    await expect(page.locator('[data-door="series-start"] h2')).toHaveText('Or start with book 1: The Mudlark');
+    await expect(page.getByText(/audiobook|audible/i)).toHaveCount(0);
+    await expect(page.locator('link[hreflang]')).toHaveCount(0);
+    for (const lang of ['de', 'fr']) expect((await request.get(`/${lang}${ERISHUM}`)).status()).toBe(404);
+  });
+
+  test('the pull quote and three reviews are the books\' own testimonials, in their words', async ({ page }) => {
+    await stubOutside(page);
+    await page.goto(ERISHUM);
+    const pull = page.locator('main figure').first();
+    await expect(pull.locator('figcaption')).toHaveText('Aighmi*, Goodreads review of The Dying Wilds');
+    const reviews = page.locator('section:has(h2:text("What readers say on Amazon")) figure');
+    await expect(reviews.locator('figcaption')).toHaveText([
+      'J Armstrong, Amazon review of The Mudlark',
+      'Judith Parsley, Amazon review of The Gutter Shrike',
+      'Laura, Amazon review of The Dying Wilds',
+    ]);
+    // Every shown run of words (between the ellipses marking a cut) is in the testimonial as written.
+    const shown: [string, string][] = [
+      [ID.aighmi, (await pull.locator('blockquote').innerText())],
+      ...(await Promise.all(
+        [ID.armstrong, ID.parsley, ID.laura].map(async (id, i) => [id, await reviews.nth(i).locator('blockquote').innerText()] as [string, string]),
+      )),
+    ];
+    for (const [id, text] of shown) {
+      const source = words(id);
+      for (const run of text.replace(/[“”]/g, '').split(/\s*…\s*|\n+/).map((r) => r.replace(/\s+/g, ' ').trim()).filter(Boolean)) {
+        expect(source, id).toContain(run);
+      }
+    }
+  });
+
+  test('clicks carry their door as target and the page\'s campaign', async ({ page }) => {
+    await stubOutside(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${ERISHUM}?utm_campaign=erishum-box-set-us-landing`);
+    for (const cta of CTAS) await page.locator(`[data-door="series-start"] [data-landing-cta="${cta}"]`).click();
+    for (const cta of CTAS) await page.locator(`aside [data-landing-cta="${cta}"]`).click();
+    const detail = (cta: CtaKind, target: string) => ({ page: 'kingdom-of-erishum-box-set', market: 'US', cta, source: 'organic', campaign: 'erishum-box-set-us-landing', target, utm_campaign: 'erishum-box-set-us-landing' });
+    expect(await customEvents(page)).toEqual([
+      ...CTAS.map((cta) => ['trackCustom', EVENTS[cta], detail(cta, 'series-start')]),
+      ...CTAS.map((cta) => ['trackCustom', EVENTS[cta], detail(cta, 'erishum-boxset')]),
+    ]);
+  });
+});
+
 test.describe('production hosts only', () => {
   test.use({ timezoneId: 'America/New_York' });
 
@@ -453,7 +539,7 @@ test.describe('production hosts only', () => {
 
 // The small covers and share images are made by the build (src/integrations/landing-covers.mjs).
 test.describe('landing covers', () => {
-  for (const path of [BOX_SET, WARD_BREAKER, '/books/asphalt-coven/landing/']) {
+  for (const path of [BOX_SET, WARD_BREAKER, '/books/asphalt-coven/landing/', '/series/kingdom-of-erishum/box-set/']) {
     test(`${path}: its covers are the build's small copies, and they and the share image load`, async ({ page, request }) => {
       await stubOutside(page);
       await page.goto(path);

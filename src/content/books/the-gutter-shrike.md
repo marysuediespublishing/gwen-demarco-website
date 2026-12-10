@@ -35,6 +35,8 @@ languages:
     url: https://www.amazon.de/dp/B0FBPCQ2J1
   - language: Spanish
     url: https://www.amazon.es/dp/B0F7WB94Z2
+asin: B0CMFKGTNV
+paperbackAsin: B0CPVKWDLP
 ---
 # The Gutter Shrike
 
