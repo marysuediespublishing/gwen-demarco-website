@@ -1,5 +1,6 @@
 ---
 import HeaderLink from './HeaderLink.astro';
+import { SERIAL_URL } from '../consts';
 ---
 
 <nav data-testid="desktop-navigation" class="hidden md:flex items-center space-x-1">
@@ -9,6 +10,13 @@ import HeaderLink from './HeaderLink.astro';
 		data-testid="books-link"
 	>
 		Books
+	</HeaderLink>
+	<HeaderLink
+		href={SERIAL_URL}
+		class="nav-link"
+		data-testid="serial-link"
+	>
+		Serial
 	</HeaderLink>
 	<HeaderLink
 		href="/series"
@@ -70,13 +78,13 @@ import HeaderLink from './HeaderLink.astro';
 
 <style>
 	.nav-link {
-		@apply text-moon-silver hover:text-ember-orange transition-all duration-200 py-2 px-4 rounded-lg hover:bg-midnight-purple/50 font-medium relative;
+		@apply text-moon-silver hover:text-ember-orange transition-all duration-200 py-2 px-3 rounded-lg hover:bg-midnight-purple/50 font-medium relative;
 	}
 
 	.nav-link:hover::after {
 		content: '';
 		@apply absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-ember-orange transition-all duration-200;
-		width: calc(100% - 2rem);
+		width: calc(100% - 1.5rem);
 	}
 
 	/* Active state styling */

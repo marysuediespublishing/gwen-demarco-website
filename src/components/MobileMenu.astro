@@ -1,5 +1,6 @@
 ---
 import HeaderLink from './HeaderLink.astro';
+import { SERIAL_URL } from '../consts';
 ---
 
 <!-- Mobile Menu Container -->
@@ -30,6 +31,13 @@ import HeaderLink from './HeaderLink.astro';
 				data-testid="mobile-books-link"
 			>
 				Books
+			</HeaderLink>
+			<HeaderLink
+				href={SERIAL_URL}
+				class="block px-4 py-3 text-moon-silver hover:text-ember-orange hover:bg-midnight-purple/50 rounded-md transition-colors min-h-[44px] flex items-center"
+				data-testid="mobile-serial-link"
+			>
+				Serial
 			</HeaderLink>
 			<HeaderLink
 				href="/series"

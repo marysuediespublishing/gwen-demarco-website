@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, SERIAL_URL } from '../consts';
 import { getCollection, getEntry } from 'astro:content';
 import { FORMERLY_KU, KINDLE_PLUS, kindlePlusName, showFormerlyKU } from '../utils/kindle-plus';
 import FormattedDate from '../components/FormattedDate.astro';
@@ -95,6 +95,19 @@ function getFirstTwoSentences(description: string | undefined): string {
 
 <Layout title={`${SITE_TITLE} | Paranormal Romance Author`}>
 	<main id="main-content" class="relative">
+		<!-- Serial feature: first on the page so a phone sees it without scrolling. A plain link: no count, nothing stored, nothing loaded. -->
+		<section data-testid="serial-feature" class="relative py-6 px-4 bg-midnight-purple/40 border-b border-mystic-violet/20">
+			<div class="container mx-auto">
+				<div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+					<div class="space-y-1">
+						<h2 class="font-primary text-xl sm:text-2xl font-bold text-bone-white">Bunny: a new serial, free to read</h2>
+						<p class="text-moon-silver">Gwen is writing a new story in the open, one chapter at a time. Start with chapter one.</p>
+					</div>
+					<a href={SERIAL_URL} data-testid="serial-feature-link" class="btn btn-primary px-6 py-3 shrink-0">Read Bunny</a>
+				</div>
+			</div>
+		</section>
+
 		<!-- Hero Section - Latest Book Banner -->
 		{latestBook ? (
 			<section class="relative min-h-[85vh] lg:min-h-screen flex items-center overflow-hidden">

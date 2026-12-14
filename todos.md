@@ -1996,3 +1996,9 @@
   - Amazon Attribution tag appended only for ?from=ad or utm_source=meta visitors
   - Meta pixel loads for US visitors without a consent click; everyone else gets an in-flow consent bar
   - Custom events LandingClickKU / LandingClickBuy; optional keepalive beacon to PUBLIC_PRESS_CTR_ENDPOINT
+
+- [ ] **T146** - FIX: Desktop header overflows between 768px and 1279px (found in signals #13786)
+  - refs: D001
+  - At 768–1279px the desktop nav (10 items) plus "Join the Supernatural Side" is wider than the window; the button sits off-screen (228px past at 1024, before and after the Serial item)
+  - Fits from 1280px since #13786 tightened .nav-link padding to px-3
+  - Likely fix: show the desktop nav from lg (or xl) and the mobile menu below it, or collapse some items into a "More" menu
