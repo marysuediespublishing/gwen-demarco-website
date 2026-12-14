@@ -22,7 +22,7 @@ test('the home page shows the serial feature in a phone\'s first screen, with it
   const feature = page.getByTestId('serial-feature');
   await expect(feature).toBeInViewport({ ratio: 1 });
   await expect(feature.getByRole('heading')).toHaveText('Bunny: a new serial, free to read');
-  await expect(feature).toContainText('Gwen is writing a new story in the open, one chapter at a time. Start with chapter one.');
+  await expect(feature).toContainText('Gwen is writing a new story and posting it here free, one chapter at a time. Start with Chapter One.');
   const links = feature.locator('a');
   await expect(links).toHaveCount(1);
   await expect(links).toHaveText('Read Bunny');
