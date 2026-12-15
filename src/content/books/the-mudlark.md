@@ -15,7 +15,7 @@ series: Kingdom of Erishum
 seriesOrder: 1
 pubDate: 2023-10-01T00:00:00.000Z
 rating: 4.3
-ratingCount: 187
+ratingCount: 147
 species:
   - hyvas
   - humans

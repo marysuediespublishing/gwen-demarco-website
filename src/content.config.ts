@@ -126,6 +126,9 @@ const series = defineCollection({
     boxSetBlurb: z.string().optional(),
     boxSetPrice: z.string().optional(),
     boxSetSeparatePrice: z.string().optional(),
+    // The box set's own Amazon rating; when set, the English page shows it in place of the series average
+    boxSetRating: z.number().min(0).max(5).optional(),
+    boxSetRatingCount: z.number().optional(),
     // The box set's editions in other languages (/<lang>/series/<slug>/box-set)
     editions: seriesEditions,
   }),

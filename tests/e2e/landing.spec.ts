@@ -477,6 +477,47 @@ test.describe('Kingdom of Erishum box-set page (signals #13362)', () => {
     }
   });
 
+  test('Lis\'s answers (signals #13465): see-through picture, the box set\'s own rating, the Mudlark\'s, the price, "Shrike", "cozy"', async ({ page, request }) => {
+    await stubOutside(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(ERISHUM);
+    // 1. The box set picture is Lis's PNG, served as webp with its transparency kept (no white block)
+    const hero = page.locator('main section').first().locator('img').first();
+    await expect(hero).toHaveAttribute('src', '/images/landing/kingdom-of-erishum_set-640.webp');
+    const picture = await request.get('/images/landing/kingdom-of-erishum_set-640.webp');
+    expect(picture.status()).toBe(200);
+    const corner = await page.evaluate(async () => {
+      const img = new Image();
+      img.src = '/images/landing/kingdom-of-erishum_set-640.webp';
+      await img.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      return { alpha: ctx.getImageData(0, 0, 1, 1).data[3], width: img.naturalWidth, height: img.naturalHeight };
+    });
+    expect(corner.alpha).toBe(0);
+    await expect(hero).toHaveAttribute('height', String(Math.round((640 * corner.height) / corner.width)));
+    // 2. The top shows the box set's own rating; the Mudlark's door its own, 147 ratings
+    await expect(page.locator('[data-rating="hero"]')).toHaveText('5.0 · 5 ratings');
+    await expect(page.locator('[data-rating="sidebar"]')).toHaveText('5.0 · 5 ratings');
+    await expect(page.getByText(/average across the series|ratings across all/)).toHaveCount(0);
+    await expect(page.locator('[data-door="series-start"]')).toContainText('4.3 · 147 ratings');
+    // 3. The blurb keeps "cozy fantasy trilogy"
+    await expect(page.locator('section.prose')).toContainText('cozy fantasy trilogy');
+    // 4. The buy buttons carry the box set's price, as the Mudlark's carry its own; Kindle+ stays above
+    for (const where of ['aside', '#closing-ctas', '#cta-bar']) {
+      await expect(page.locator(`${where} [data-landing-cta="buy"]`)).toHaveText('Buy the Kindle box set — $8.99');
+      await expect(page.locator(`${where} [data-landing-cta="ku"]`)).toHaveText(en.readFree);
+    }
+    await expect(page.locator('[data-door="series-start"] [data-landing-cta="buy"]')).toHaveText('Buy for Kindle — $3.99');
+    // 5. One line per book, Book 2's with a capital S
+    await expect(page.locator('main ol li p.whitespace-nowrap')).toHaveText([
+      'Born in mud and raised in shadows.',
+      'From Shrike to sacrifice.',
+      'The Dying Wilds are the battlefield.',
+    ]);
+  });
+
   test('clicks carry their door as target and the page\'s campaign', async ({ page }) => {
     await stubOutside(page);
     await page.setViewportSize({ width: 1280, height: 900 });

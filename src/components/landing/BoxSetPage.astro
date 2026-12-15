@@ -65,6 +65,8 @@ interface BoxSetCopy {
   /** The buttons' fallback when the series has no boxSetAsin */
   searchTerms: string;
   defaultCover: string;
+  /** The hero picture's height at 640 wide (its transparent margins trimmed); default 658 */
+  heroHeight?: number;
   /** A start-the-series door below the covers: book one of readingOrder, with its own
    *  KU / Kindle / Print buttons (target series-start, product the book's slug). */
   seriesStart?: { title: string; line: string };
@@ -121,7 +123,7 @@ const BOX_SETS: Record<string, BoxSetCopy> = {
     // From the series page's line for each book
     bookHooks: {
       'the-mudlark': 'Born in mud and raised in shadows.',
-      'the-gutter-shrike': 'From shrike to sacrifice.',
+      'the-gutter-shrike': 'From Shrike to sacrifice.',
       'the-dying-wilds': 'The Dying Wilds are the battlefield.',
     },
     seriesName: 'Kingdom of Erishum',
@@ -131,7 +133,9 @@ const BOX_SETS: Record<string, BoxSetCopy> = {
     pageTitle: 'The Kingdom of Erishum Box Set: All Three Books | Gwen DeMarco',
     description: (kindlePlus) => `All three Kingdom of Erishum fantasy novels in one box set. Underdog heroine. Slow-burn romance. A complete trilogy. Free for ${kindlePlus} members.`,
     searchTerms: 'Kingdom of Erishum Box Set Gwen DeMarco',
-    defaultCover: '/images/kingdom-of-erishum_set.jpg',
+    // Lis's PNG on a see-through background (signals #13465): 1925x2178 once trimmed
+    defaultCover: '/images/kingdom-of-erishum_set.png',
+    heroHeight: 724,
     seriesStart: {
       title: 'Or start with book 1: The Mudlark',
       line: 'A mudlark digs something out of the river that should not exist.',
@@ -174,9 +178,11 @@ const reviews = english
 // excerpts are single lines. A style attribute, not a utility class, so the shared stylesheet
 // and the English page stay as they were.
 
-// Series-wide numbers, labelled as such: the box set has its own (smaller) Amazon rating.
-const rating = series.data.overallRating;
-const ratingCount = series.data.totalRatings;
+// The box set's own Amazon rating where the series has one (English: it is the .com
+// product's), shown as "5.0 · 5 ratings"; else the series-wide numbers, labelled as such.
+const ownRating = english && (series.data.boxSetRating ?? 0) > 0 && (series.data.boxSetRatingCount ?? 0) > 0;
+const rating = ownRating ? series.data.boxSetRating! : series.data.overallRating;
+const ratingCount = ownRating ? series.data.boxSetRatingCount! : series.data.totalRatings;
 const showRating = rating > 0 && ratingCount > 0;
 
 const siteConfig = await getEntry('settings', 'site-config');
@@ -299,7 +305,7 @@ const alternates = langs.length > 1
             src={heroCover}
             alt={t.boxSetCoverAlt(box.seriesName, books.length, title)}
             width="640"
-            height="658"
+            height={box.heroHeight ?? 658}
             class="w-full max-w-[13rem] sm:max-w-none mx-auto drop-shadow-[0_20px_35px_rgba(107,70,193,0.35)]"
             fetchpriority="high"
           />
@@ -313,12 +319,12 @@ const alternates = langs.length > 1
             )}
             {tagline && <p class="text-ember-orange font-medium mb-4">{tagline}</p>}
             {showRating && (
-              <div class="text-moon-silver">
+              <div class="text-moon-silver" data-rating="hero">
                 <div class="flex items-center justify-center sm:justify-start gap-2">
                   <StarRating rating={rating} id="box-set-hero" />
-                  <span>{t.seriesAverage(ratingText)}</span>
+                  <span>{ownRating ? `${ratingText} · ${ratingCountText} ${t.ratings}` : t.seriesAverage(ratingText)}</span>
                 </div>
-                <p class="text-sm text-fog-gray mt-1">{t.ratingsAcross(ratingCountText, books.length)}</p>
+                {!ownRating && <p class="text-sm text-fog-gray mt-1">{t.ratingsAcross(ratingCountText, books.length)}</p>}
               </div>
             )}
           </div>
@@ -471,12 +477,12 @@ const alternates = langs.length > 1
       <aside class="hidden lg:block lg:sticky lg:top-8">
         <div class="card p-6">
           {showRating && (
-            <div class="mb-6 text-sm">
+            <div class="mb-6 text-sm" data-rating="sidebar">
               <p class="flex items-center gap-1.5 text-moon-silver font-medium">
                 <StarRating rating={rating} size="w-3.5 h-3.5" id="box-set-sidebar" />
-                {t.seriesAverage(ratingText)}
+                {ownRating ? `${ratingText} · ${ratingCountText} ${t.ratings}` : t.seriesAverage(ratingText)}
               </p>
-              <p class="text-xs text-fog-gray mt-1">{t.ratingsAcross(ratingCountText, books.length)}</p>
+              {!ownRating && <p class="text-xs text-fog-gray mt-1">{t.ratingsAcross(ratingCountText, books.length)}</p>}
             </div>
           )}
           {showKU && (

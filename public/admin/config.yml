@@ -238,6 +238,8 @@ collections:
       - { label: "Box Set Blurb", name: "boxSetBlurb", widget: "text", required: false, hint: "Box-set description from KDP; the landing page shows its first three paragraphs and falls back to the series description" }
       - { label: "Box Set Kindle Price", name: "boxSetPrice", widget: "string", required: false, hint: "e.g. 9.99. Shown on the landing page Buy button; leave empty to show no price" }
       - { label: "Box Set Books Bought Separately", name: "boxSetSeparatePrice", widget: "string", required: false, hint: "Total of the five books' Kindle prices, e.g. 24.95. With the price, shows '5 books for $X — $Y bought separately'; leave empty to hide that line" }
+      - { label: "Box Set Rating", name: "boxSetRating", widget: "number", value_type: "float", min: 0, max: 5, step: 0.1, required: false, hint: "The box set's own Amazon stars, e.g. 5.0. With Box Set Ratings, the top of the box-set page shows these in place of the series average" }
+      - { label: "Box Set Ratings", name: "boxSetRatingCount", widget: "number", required: false, hint: "How many Amazon ratings the box set itself has" }
       - label: "Editions in other languages"
         name: "editions"
         widget: "object"

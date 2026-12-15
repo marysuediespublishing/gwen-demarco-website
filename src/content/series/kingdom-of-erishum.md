@@ -9,7 +9,7 @@ description: In the kingdom of Erishum, where ancient walls are all that stand
   and the secrets they uncover could shatter the kingdom's very foundations. A
   sweeping cozy fantasy trilogy about friendship, sacrifice, and defiance
   against insurmountable odds.
-cover: /images/kingdom-of-erishum_set.jpg
+cover: /images/kingdom-of-erishum_set.png
 bookCount: 3
 completionStatus: complete
 startDate: 2023-10-01T00:00:00.000Z
@@ -36,6 +36,10 @@ featured: false
 # in Kindle Unlimited; /series/kingdom-of-erishum/box-set. boxSetSlug is its Attribution key.
 boxSetAsin: B0DXFWZS7Y
 boxSetSlug: erishum-boxset
+boxSetPrice: "8.99"
+# The box set's own Amazon rating (Lis, signals #13465): shown at the top of its page
+boxSetRating: 5.0
+boxSetRatingCount: 5
 ---
 # Kingdom of Erishum Trilogy
 
