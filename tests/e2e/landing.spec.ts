@@ -518,6 +518,24 @@ test.describe('Kingdom of Erishum box-set page (signals #13362)', () => {
     ]);
   });
 
+  test('the US ad\'s Attribution tag (#14234) is on every box-set Kindle+ link, whatever the visitor\'s campaign; no Amazon link is untagged', async ({ page }) => {
+    // The Attribution tag of the Kingdom of Erishum box set US ad (campaign erishum-box-set-us-landing), by the letter.
+    const AD_TAG = 'https://www.amazon.com/dp/B0DXFWZS7Y?maas=maas_adg_25DBDBB643592EC7751F2AA5EEE96D91_afap_abs&ref_=aa_maas&tag=maas';
+    expect(taggedLink('erishum-boxset', 'ku', ERISHUM_SET)).toBe(AD_TAG);
+    await stubOutside(page);
+    for (const query of ['', '?utm_campaign=erishum-box-set-us-landing']) {
+      await page.goto(`${ERISHUM}${query}`);
+      const ku = page.locator('[data-landing-cta="ku"][data-landing-target="erishum-boxset"]');
+      await expect(ku).toHaveCount(3);
+      for (const el of await ku.all()) await expect(el).toHaveAttribute('href', AD_TAG);
+      const hrefs = await page.locator('a[href*="amazon."]').evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
+      expect(hrefs.length).toBe(11);
+      for (const href of hrefs) expect(href, href).toContain('maas=maas_adg_');
+      const config = JSON.parse((await page.content()).match(/const landingConfig = (\{.*?\});\n/)![1]);
+      expect(config.missingTags).toEqual([]);
+    }
+  });
+
   test('clicks carry their door as target and the page\'s campaign', async ({ page }) => {
     await stubOutside(page);
     await page.setViewportSize({ width: 1280, height: 900 });
